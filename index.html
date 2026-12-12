@@ -1776,7 +1776,7 @@ document.getElementById('other').addEventListener('click', e => {
     save(); renderApp(); toast('Lista lista para volver a preparar'); return;
   }
   const wa = e.target.closest('[data-wa]');
-  if (wa && wa.dataset.wa === 'apoyo-pendientes'){ const v = visitasApoyo(9).find(x => x.fecha === apoyoFecha); if (v && !v.noViene) { const visit = JSON.stringify({text:textoApoyo(v), phone:String(APO.whatsapp || '')}); location.href = 'https://pendientes-limpieza-nm0lfm.bonnyclay18.chatgpt.site/#visita=' + encodeURIComponent(visit); } return; }
+  if (wa && wa.dataset.wa === 'apoyo-pendientes'){ const v = visitasApoyo(9).find(x => x.fecha === apoyoFecha); if (v && !v.noViene) { const visit = JSON.stringify({text:textoApoyo(v), date:v.fecha, phone:String(APO.whatsapp || '')}); location.href = 'https://pendientes-limpieza-nm0lfm.bonnyclay18.chatgpt.site/#visita=' + encodeURIComponent(visit); } return; }
   if (wa && wa.dataset.wa === 'apoyo'){ const v = visitasApoyo(9).find(x => x.fecha === apoyoFecha); if (v) abrirSheet('Lista para el apoyo', textoApoyo(v)); return; }
   if (wa && wa.dataset.wa === 'apoyo3'){ abrirSheet('Próximas visitas', textoApoyoProximas()); return; }
   if (wa){
