@@ -1404,7 +1404,7 @@ function renderApoyo(){
     const clave = t => typeof t === 'string' ? 'x:' + t : t.id;
     const todas = L0.tareas.concat(L0.extra), faltan = todas.filter(t => !hechas.includes(clave(t))).length;
     out.push(progreso(todas.length - faltan, todas.length, esHoy ? 'hoy' : 'en esta visita'));
-    out.push(`<div class="waWrap"><button class="btn primary" data-wa="apoyo" ${todas.length ? '' : 'disabled'}>Mandar esta lista</button><button class="btn" data-wa="apoyo3">Mandar próximas 3 visitas</button></div>`);
+    out.push(`<div class="waWrap"><button class="btn primary" data-wa="apoyo" ${todas.length ? '' : 'disabled'}>Mandar esta lista</button><button class="btn" type="button" data-wa="apoyo-pendientes">Mandar con mis pendientes</button><button class="btn" data-wa="apoyo3">Mandar próximas 3 visitas</button></div>`);
     const fila = (t, grupo, quitar) => `<label class="task ${hechas.includes(clave(t))?'done':''}">
         <input class="chk" type="checkbox" data-task="${clave(t)}" ${hechas.includes(clave(t))?'checked':''}>
         <span class="tname">${typeof t === 'string' ? t : t.nombre}${t.nota?` <span class="opt-nota">(${t.nota})</span>`:''}<div class="tarea">${grupo}</div></span>
@@ -1755,7 +1755,7 @@ function renderMaletas(){
 function renderOther(){
   if (sec === 'Maletas') return renderMaletas();
   if (sec === 'Lunches') return renderLunches();
-  if (sec === 'Limpieza') return '<div class="pend"><a href="https://pendientes-limpieza-nm0lfm.bonnyclay18.chatgpt.site/" rel="noreferrer">Abrir mis pendientes privados</a></div>' + renderLimpieza();
+  if (sec === 'Limpieza') return '<div class="pend"><a href="https://pendientes-limpieza-nm0lfm.bonnyclay18.chatgpt.site/?solo=1" rel="noreferrer">Mis pendientes privados</a></div>' + renderLimpieza();
   if (sec === 'Recetario') return renderComidas();
   if (sec === 'Instructivos') return renderComo();
   if (sec === 'Perros') return renderPerros();
@@ -1776,6 +1776,7 @@ document.getElementById('other').addEventListener('click', e => {
     save(); renderApp(); toast('Lista lista para volver a preparar'); return;
   }
   const wa = e.target.closest('[data-wa]');
+  if (wa && wa.dataset.wa === 'apoyo-pendientes'){ const v = visitasApoyo(9).find(x => x.fecha === apoyoFecha); if (v && !v.noViene) { const visit = JSON.stringify({text:textoApoyo(v), phone:String(APO.whatsapp || '')}); location.href = 'https://pendientes-limpieza-nm0lfm.bonnyclay18.chatgpt.site/#visita=' + encodeURIComponent(visit); } return; }
   if (wa && wa.dataset.wa === 'apoyo'){ const v = visitasApoyo(9).find(x => x.fecha === apoyoFecha); if (v) abrirSheet('Lista para el apoyo', textoApoyo(v)); return; }
   if (wa && wa.dataset.wa === 'apoyo3'){ abrirSheet('Próximas visitas', textoApoyoProximas()); return; }
   if (wa){
