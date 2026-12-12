@@ -1755,7 +1755,7 @@ function renderMaletas(){
 function renderOther(){
   if (sec === 'Maletas') return renderMaletas();
   if (sec === 'Lunches') return renderLunches();
-  if (sec === 'Limpieza') return '<div class="pend"><a href="https://pendientes-limpieza-nm0lfm.bonnyclay18.chatgpt.site/?solo=1" rel="noreferrer">Mis pendientes privados</a></div>' + renderLimpieza();
+  if (sec === 'Limpieza') return '<div style="margin:0 0 12px"><a class="btn" href="https://pendientes-limpieza-nm0lfm.bonnyclay18.chatgpt.site/?solo=1" rel="noreferrer" style="display:inline-flex;align-items:center;min-height:44px;background:#20523d;color:#fff;border:1px solid #20523d;font-weight:700;text-decoration:none">Mis pendientes privados</a></div>' + renderLimpieza();
   if (sec === 'Recetario') return renderComidas();
   if (sec === 'Instructivos') return renderComo();
   if (sec === 'Perros') return renderPerros();
