@@ -495,6 +495,14 @@ h1{font-size:clamp(30px,7vw,40px);margin:6px 0 6px}
   line-height: 1.25;
   text-transform: uppercase;
 }
+
+.dog-recipe{margin:18px 0;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.dog-recipe h3{font-size:21px;line-height:1.25;margin:0 0 4px}
+.dog-recipe h4{font-size:16px;line-height:1.4;margin:14px 0 5px}
+.dog-recipe .ing,.dog-recipe .pasos{font-size:15px;line-height:1.45;margin:0;padding-inline-start:23px}
+.dog-recipe li{margin:0 0 5px}
+.dog-recipe .ficha{margin-top:14px}
+.dog-recipe-meta,.dog-recipe small{color:var(--ink-2);font-size:13px;font-weight:500;margin:2px 0 8px}
 </style>
 
 <div class="wrap">
@@ -1635,16 +1643,36 @@ function renderPerros(){
   };
 
   out.push(`<div class="subt" style="margin-top:14px">Comida</div>`);
-  out.push(sec('receta','🥘', PER.receta.nombre, `${(PER.receta.lotes||[]).length} platillos que se alternan · lotes de 3 días`, () => `
-    <div class="ficha"><b>Ojo</b>${PER.receta.nota}</div>
-    ${PER.receta.alternancia ? `<div class="tip">${PER.receta.alternancia}</div>` : ''}
-    ${(PER.receta.lotes || []).map(lt => `<div class="subt">${lt.nombre} <span class="cada">lote de 3 días</span></div>
-    ${lt.estado === 'borrador' ? `<div class="pend"><b>Borrador para el veterinario.</b> ${lt.aviso || ''}</div>` : ''}
-    ${lt.nota ? `<div class="note">${lt.nota}</div>` : ''}
-    ${lt.porcion ? `<div class="ficha"><b>Porción por comida · 3 al día</b>Lua ${lt.porcion.lua} · Maui ${lt.porcion.maui}${lt.calcio ? `<br>Cáscara de huevo molida al día: ${lt.calcio}` : ''}</div>` : ''}
-    <ul class="ing">${lt.ingredientes.map(i=>`<li><b>${i.medida || i.g || ''}</b> — ${i.n}${i.ref ? ` <span class="refg">(${i.ref})</span>` : ''}</li>`).join('')}</ul>`).join('')}
-    <div class="subt">Cómo se prepara</div>
-    <ol class="pasos">${PER.receta.pasos.map(x=>`<li>${x}</li>`).join('')}</ol>`));
+  const receta = PER.receta;
+  const pasosLote = lt => {
+    const pasos = [];
+    if (lt.ingredientes.some(i => i.n === 'Huevo cocido')) pasos.push('Hierve los huevos hasta que estén duros. Pélalos y pícalos.');
+    if (lt.id === 'pescado') pasos.push('Cuece la tilapia o merluza en agua. Desmenúzala y revisa dos veces que no queden espinas. No uses atún ni pez espada.');
+    if (lt.ingredientes.some(i => i.n.startsWith('Tofu'))) pasos.push('Hierve el tofu o saltéalo sin aceite.');
+    pasos.push('Remoja el frijol y cuécelo por completo. Cuece por separado el arroz integral, la quinoa, el camote y las verduras de esta receta.', 'Mide los ingredientes ya cocidos con una taza medidora. Mezcla y divide en porciones para cada día.', 'Deja enfriar y guarda antes de que pasen 2 horas. Refrigera hasta 3 días o congela el resto por un máximo de 2 a 3 meses.');
+    return pasos;
+  };
+  const medidaLote = (i, lt) => {
+    if (i.n === 'Huevo cocido') {
+      const tazas = lt.id === 'pescado' ? 'unas 5¾–6 tazas' : 'unas 6½ tazas';
+      return `${i.medida} <small>(ya picados: ${tazas}; guíate por el número de huevos)</small>`;
+    }
+    return i.medida;
+  };
+  out.push(sec('receta','🥘', 'Recetas de comida', 'Ingredientes y preparación · lotes de 3 días', () => `
+    <div class="ficha"><b>Antes de cocinar</b>${receta.nota}</div>
+    ${receta.alternancia ? `<div class="tip">${receta.alternancia}</div>` : ''}
+    ${(receta.lotes || []).map(lt => `
+      <article class="dog-recipe">
+        <h3>${lt.nombre}</h3><p class="dog-recipe-meta">Para los dos perros · 3 días</p>
+        ${lt.estado === 'borrador' ? `<div class="pend"><b>Borrador para el veterinario.</b> ${lt.aviso || ''}</div>` : ''}
+        <h4>Ingredientes</h4>
+        <ul class="ing">${lt.ingredientes.map(i => `<li><b>${medidaLote(i,lt)}</b> · ${i.n}${i.n === "Pescado blanco cocido, desmenuzado" ? " (tilapia o merluza, sin espinas)" : ""}${lt.id === "vegana" && i.n.startsWith("Tofu") ? " (House Foods)" : ""}</li>`).join('')}</ul>
+        <p class="dog-recipe-meta">El tofu queda en bloques: falta medir cuántas tazas rinde el bloque de esa marca ya cocido.</p>
+        <h4>Preparación</h4>
+        <ol class="pasos">${pasosLote(lt).map(x => `<li>${x}</li>`).join('')}</ol>
+        ${lt.porcion ? `<div class="ficha"><b>Al servir · 3 comidas al día</b>Lua: ${lt.porcion.lua.replace(/^.*?\(([^)]+)\)$/, "$1")} · Maui: ${lt.porcion.maui.replace(/^.*?\(([^)]+)\)$/, "$1")}${lt.calcio ? `<br>Cáscara de huevo molida al día: ${lt.calcio}` : ""}</div>` : ""}
+      </article>`).join('')}`));
 
   out.push(sec('sup','💊','Suplementos','se agregan al servir', () => `
     <div class="ficha"><b>Importante</b>${PER.suplementos.nota}</div>
