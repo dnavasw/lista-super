@@ -503,6 +503,14 @@ h1{font-size:clamp(30px,7vw,40px);margin:6px 0 6px}
 .dog-recipe li{margin:0 0 5px}
 .dog-recipe .ficha{margin-top:14px}
 .dog-recipe-meta,.dog-recipe small{color:var(--ink-2);font-size:13px;font-weight:500;margin:2px 0 8px}
+
+.dog-recetario>h2,.dog-notas>h2{font-size:22px;line-height:1.25;margin:16px 0 8px}
+.dog-review{display:inline-block;color:#773b11;font-size:14px;text-underline-offset:3px}
+.dog-recipe .dog-recipe-heading{background:#dcebe2;color:#193e30;border-radius:9px;padding:11px 12px;margin:0 0 13px}
+.dog-recipe--vegana .dog-recipe-heading{background:#f7e5c8;color:#55390f}
+.dog-recipe--mitad .dog-recipe-heading{background:#eee4f6;color:#482a5b}
+.dog-recipe .dog-recipe-heading p{margin:3px 0 0;font-size:14px}
+.dog-notas{margin-top:22px;scroll-margin-top:16px}
 </style>
 
 <div class="wrap">
@@ -1623,18 +1631,6 @@ function renderComo(){
 function renderPerros(){
   if (!PER.perros) return `<div class="soon">Falta la información de los perros.</div>`;
   const out = [];
-  if (PER.aviso) out.push(`<div class="pend"><b>${PER.aviso}</b></div>`);
-  if (PER.ajustesSolicitados) {
-    const a = PER.ajustesSolicitados;
-    out.push(`<div class="note"><b>${a.titulo}</b><p>${a.nota}</p><ul class="ing">${a.puntos.map(x => `<li>${x}</li>`).join('')}</ul></div>`);
-  }
-  // los dos perros
-  out.push(`<div class="opts" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">${PER.perros.map(d0 =>
-    `<div class="opt" style="cursor:default"><span><b>${d0.nombre}</b></span>
-      <small>${d0.edad} años · ${d0.peso} kg · ${d0.raza}</small>
-      <small style="color:var(--ink);font-weight:600">${d0.porcion}</small>
-      ${d0.ojo ? `<small style="color:var(--warn)">⚠ ${d0.ojo}</small>` : ''}</div>`).join('')}</div>`);
-
   const sec = (id, ico, tit, sub, cuerpo) => {
     const ab = perAbierto === id;
     return `<div class="card"><button data-per="${id}"><span class="ico">${ico}</span>
@@ -1642,7 +1638,6 @@ function renderPerros(){
       ${ab ? `<div class="cuerpo">${cuerpo()}</div>` : ''}</div>`;
   };
 
-  out.push(`<div class="subt" style="margin-top:14px">Comida</div>`);
   const receta = PER.receta;
   const pasosLote = lt => {
     const pasos = [];
@@ -1659,20 +1654,18 @@ function renderPerros(){
     }
     return i.medida;
   };
-  out.push(sec('receta','🥘', 'Recetas de comida', 'Ingredientes y preparación · lotes de 3 días', () => `
-    <div class="ficha"><b>Antes de cocinar</b>${receta.nota}</div>
-    ${receta.alternancia ? `<div class="tip">${receta.alternancia}</div>` : ''}
-    ${(receta.lotes || []).map(lt => `
-      <article class="dog-recipe">
-        <h3>${lt.nombre}</h3><p class="dog-recipe-meta">Para los dos perros · 3 días</p>
-        ${lt.estado === 'borrador' ? `<div class="pend"><b>Borrador para el veterinario.</b> ${lt.aviso || ''}</div>` : ''}
+  out.push(`<section class="dog-recetario" aria-labelledby="dog-recetas-title">
+    <h2 id="dog-recetas-title">Recetas de comida</h2>
+    ${PER.aviso ? '<a class="dog-review" href="#dog-notas">Pendientes de validación veterinaria</a>' : ''}
+    ${(receta.lotes || []).map((lt,i) => `
+      <article class="dog-recipe dog-recipe--${lt.id}">
+        <header class="dog-recipe-heading"><h3>Receta ${i+1} · ${lt.nombre}</h3><p>Para los dos perros · 3 días</p></header>
         <h4>Ingredientes</h4>
         <ul class="ing">${lt.ingredientes.map(i => `<li><b>${medidaLote(i,lt)}</b> · ${i.n}${i.n === "Pescado blanco cocido, desmenuzado" ? " (tilapia o merluza, sin espinas)" : ""}${lt.id === "vegana" && i.n.startsWith("Tofu") ? " (House Foods)" : ""}</li>`).join('')}</ul>
-        <p class="dog-recipe-meta">El tofu queda en bloques: falta medir cuántas tazas rinde el bloque de esa marca ya cocido.</p>
         <h4>Preparación</h4>
         <ol class="pasos">${pasosLote(lt).map(x => `<li>${x}</li>`).join('')}</ol>
         ${lt.porcion ? `<div class="ficha"><b>Al servir · 3 comidas al día</b>Lua: ${lt.porcion.lua.replace(/^.*?\(([^)]+)\)$/, "$1")} · Maui: ${lt.porcion.maui.replace(/^.*?\(([^)]+)\)$/, "$1")}${lt.calcio ? `<br>Cáscara de huevo molida al día: ${lt.calcio}` : ""}</div>` : ""}
-      </article>`).join('')}`));
+      </article>`).join('')}</section>`);
 
   out.push(sec('sup','💊','Suplementos','se agregan al servir', () => `
     <div class="ficha"><b>Importante</b>${PER.suplementos.nota}</div>
@@ -1731,6 +1724,22 @@ function renderPerros(){
       ${(s0.cierre || []).map(x => `<p class="afp">${x}</p>`).join('')}`)));
   }
   if (PER.docUrl) out.push(`<div class="note detail">La investigación completa (ciencia, fuentes, el otro camino con Balance IT) está en <a href="${PER.docUrl}" target="_blank" rel="noopener">el documento</a>.</div>`);
+  out.push('<section class="dog-notas" id="dog-notas" aria-labelledby="dog-notas-title"><h2 id="dog-notas-title">Notas</h2>');
+  if (PER.aviso) out.push(`<div class="pend"><b>${PER.aviso}</b></div>`);
+  if (PER.ajustesSolicitados) {
+    const a = PER.ajustesSolicitados;
+    out.push(`<div class="note"><b>${a.titulo}</b><p>${a.nota}</p><ul class="ing">${a.puntos.map(x => `<li>${x}</li>`).join('')}</ul></div>`);
+  }
+  // los dos perros
+  out.push(`<div class="opts" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">${PER.perros.map(d0 =>
+    `<div class="opt" style="cursor:default"><span><b>${d0.nombre}</b></span>
+      <small>${d0.edad} años · ${d0.peso} kg · ${d0.raza}</small>
+      <small style="color:var(--ink);font-weight:600">${d0.porcion}</small>
+      ${d0.ojo ? `<small style="color:var(--warn)">⚠ ${d0.ojo}</small>` : ''}</div>`).join('')}</div>`);
+  out.push(`<div class="ficha"><b>Antes de cocinar</b>${receta.nota}</div>
+    ${receta.alternancia ? `<div class="tip">${receta.alternancia}</div>` : ''}
+    ${(receta.lotes || []).filter(lt => lt.estado === 'borrador').map(lt => `<div class="pend"><b>${lt.nombre}: borrador para el veterinario.</b> ${lt.aviso || ''}</div>`).join('')}
+    <p class="dog-recipe-meta">El tofu queda en bloques: falta medir cuántas tazas rinde el bloque de esa marca ya cocido.</p></section>`);
   return out.join('');
 }
 
